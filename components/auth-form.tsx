@@ -1,0 +1,13 @@
+'use client'
+
+import { FormEvent, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowRight, LockKeyhole, Radar } from 'lucide-react'
+import { authClient } from '@/lib/auth-client'
+
+export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+  const router = useRouter(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setLoading(true); const data = new FormData(event.currentTarget); const result = mode === 'sign-up' ? await authClient.signUp.email({ name: String(data.get('name')), email: String(data.get('email')), password: String(data.get('password')) }) : await authClient.signIn.email({ email: String(data.get('email')), password: String(data.get('password')) }); setLoading(false); if (result.error) { setError('We could not verify those details. Please try again.'); return }; router.push('/'); router.refresh() }
+  return <main className="auth-shell"><div className="auth-art"><div className="brand-mark"><Radar size={20} /> AEGIS<span>˚</span></div><div><p className="eyebrow">AUTHORIZED SURFACE INTELLIGENCE</p><h1>See the web<br /><em>before it sees you.</em></h1><p className="auth-copy">Aegis turns exposed signals into a clear, defensible picture of your digital perimeter.</p></div><div className="signal-line"><span /> perimeter monitoring / 24.09.26</div></div><section className="auth-card"><div className="auth-card-head"><div className="icon-tile"><LockKeyhole size={18} /></div><p className="eyebrow">{mode === 'sign-in' ? 'RETURNING OPERATOR' : 'NEW OPERATOR'}</p><h2>{mode === 'sign-in' ? 'Welcome back.' : 'Create your station.'}</h2><p>{mode === 'sign-in' ? 'Resume your authorized surface checks.' : 'Start mapping your exposed surface.'}</p></div><form onSubmit={submit} className="auth-form">{mode === 'sign-up' && <label>Full name<input name="name" required placeholder="Alex Morgan" /></label>}<label>Email address<input name="email" type="email" required placeholder="you@company.com" /></label><label>Password<input name="password" type="password" required minLength={8} placeholder="8+ characters" /></label>{error && <p className="form-error">{error}</p>}<button disabled={loading}>{loading ? 'Securing session…' : mode === 'sign-in' ? 'Enter Aegis' : 'Create account'} <ArrowRight size={16} /></button></form><p className="auth-switch">{mode === 'sign-in' ? 'New to Aegis?' : 'Already have an account?'} <Link href={mode === 'sign-in' ? '/sign-up' : '/sign-in'}>{mode === 'sign-in' ? 'Create account' : 'Sign in'}</Link></p></section></main>
+}
